@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>甲蟲飼養紀錄 (單檔離線版)</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1c242b;
+      --muted: #64748b;
+      --primary: #2e6b4e;
+      --primary-dark: #214e38;
+      --primary-soft: #e6f2ec;
+      --danger: #c62828;
+      --danger-soft: #fdecec;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    header .title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .icon-btn {
+      background: rgba(255,255,255,0.18);
+      border: none;
+      color: #fff;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .icon-btn:active { background: rgba(255,255,255,0.3); }
+    .container { max-width: 720px; margin: 0 auto; padding: 12px 14px; }
+    .search-box {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 15px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .search-box:focus { border-color: var(--primary); }
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .beetle-card { cursor: pointer; transition: transform 0.08s ease; }
+    .beetle-card:active { transform: scale(0.99); }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .beetle-title { font-size: 16px; font-weight: 700; margin: 0; }
+    .badge {
+      flex: 0 0 auto;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+    .meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .stat-line { font-size: 14px; margin-top: 8px; font-weight: 500; }
+    .due-warn { color: var(--danger); font-weight: 700; }
+    .due-ok { color: var(--primary); font-weight: 600; }
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+      cursor: pointer;
+      z-index: 15;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 52px;
+      z-index: 15;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 13px 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr 0.9fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    label.field { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-ghost { background: #edf2f7; color: var(--text); }
+    .record-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 8px;
+      background: #fff;
+    }
+    .record-main { min-width: 0; flex: 1; }
+    .record-title { font-size: 14px; font-weight: 700; }
+    .record-note { font-size: 13px; color: var(--muted); margin-top: 2px; word-break: break-word; }
+    .del-btn {
+      border: none;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .empty { text-align: center; color: var(--muted); padding: 28px 12px; font-size: 14px; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card);
+      width: 100%;
+      max-width: 440px;
+      border-radius: 16px;
+      padding: 16px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal h2 { margin: 0 0 12px 0; font-size: 18px; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      background: rgba(28,36,43,0.92);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      z-index: 50;
+      white-space: nowrap;
+    }
+    svg.chart { width: 100%; height: 110px; display: block; margin-top: 6px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-wrap">
+      <button id="backBtn" class="icon-btn hidden" onclick="goHome()">← 返回</button>
+      <h1 id="headerTitle">甲蟲飼養紀錄</h1>
+    </div>
+    <div id="homeActions" style="display:flex; gap:6px;">
+      <button class="icon-btn" onclick="triggerImport()">匯入</button>
+      <button class="icon-btn" onclick="exportJson()">匯出</button>
+    </div>
+    <div id="detailActions" class="hidden">
+      <button class="icon-btn" style="background:rgba(198,40,40,0.85);" onclick="deleteCurrentBeetle()">刪除個體</button>
+    </div>
+  </header>
+
+  <input type="file" id="importInput" accept=".json,application/json,text/plain" class="hidden" onchange="handleImportFile(event)" />
+
+  <!-- 主畫面 -->
+  <main id="homeView" class="container">
+    <input id="searchInput" class="search-box" type="search" placeholder="搜尋編號、品種或環境備註..." oninput="renderHome()" />
+    <div id="stageChips" class="chips"></div>
+    <div id="beetleList"></div>
+  </main>
+
+  <!-- 詳情頁 -->
+  <div id="detailView" class="hidden">
+    <div class="tabs">
+      <button id="tabMoltBtn" class="tab-btn active" onclick="switchTab('molt')">幼蟲換土紀錄</button>
+      <button id="tabAdultBtn" class="tab-btn" onclick="switchTab('adult')">成蟲蟄伏與繁殖</button>
+    </div>
+
+    <div class="container">
+      <!-- 幼蟲頁籤 -->
+      <section id="tabMolt">
+        <div id="chartCard" class="card hidden">
+          <div style="font-size:14px; font-weight:700;" id="chartTitle">體重成長曲線</div>
+          <svg id="weightChart" class="chart" viewBox="0 0 320 110"></svg>
+        </div>
+
+        <div class="card">
+          <div style="font-size:15px; font-weight:700; margin-bottom:10px;">新增換土與重量紀錄</div>
+          <div class="form-grid-3">
+            <div>
+              <label class="field">換土日期</label>
+              <input id="moltDate" type="date" />
+            </div>
+            <div>
+              <label class="field">齡期</label>
+              <select id="moltInstar">
+                <option value="L1">L1</option>
+                <option value="L2">L2</option>
+                <option value="L3" selected>L3</option>
+                <option value="前蛹">前蛹</option>
+              </select>
+            </div>
+            <div>
+              <label class="field">重量 (g)</label>
+              <input id="moltWeight" type="number" step="0.1" inputmode="decimal" placeholder="119.0" />
+            </div>
+          </div>
+          <div style="margin-bottom:8px;">
+            <label class="field">耗材與環境備註</label>
+            <input id="moltNote" type="text" placeholder="例：留1/3舊土，底層壓實，23°C溫控室" />
+          </div>
+          <button class="btn btn-primary" onclick="addMolt()">+ 新增換土紀錄</button>
+        </div>
+
+        <div id="moltList"></div>
+      </section>
+
+      <!-- 成蟲與繁殖頁籤 -->
+      <section id="tabAdult" class="hidden">
+        <div class="card">
+          <div style="font-size:15px; font-weight:700; margin-bottom:4px;">化蛹、羽化與蟄伏期追蹤</div>
+          <div id="dormancyStatus" style="font-size:14px; font-weight:700; color:var(--primary); margin-bottom:10px;"></div>
+          <div class="form-grid">
+            <div>
+              <label class="field">前蛹日期</label>
+              <input id="prepupaDate" type="date" />
+            </div>
+            <div>
+              <label class="field">化蛹日期</label>
+              <input id="pupaDate" type="date" />
+            </div>
+            <div>
+              <label class="field">羽化日期</label>
+              <input id="eclosionDate" type="date" />
+            </div>
+            <div>
+              <label class="field">開始進食 (破蟄)</label>
+              <input id="firstFeedingDate" type="date" />
+            </div>
+            <div>
+              <label class="field">成蟲尺寸 (mm)</label>
+              <input id="adultSizeMm" type="number" step="0.1" inputmode="decimal" placeholder="155.0" />
+            </div>
+            <div>
+              <label class="field">目前階段</label>
+              <select id="adultStage">
+                <option value="幼蟲期">幼蟲期</option>
+                <option value="前蛹/蛹期">前蛹/蛹期</option>
+                <option value="成蟲蟄伏中">成蟲蟄伏中</option>
+                <option value="成蟲活動/繁殖">成蟲活動/繁殖</option>
+                <option value="已退役/標本">已退役/標本</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="saveAdultStatus()">儲存成蟲與蟄伏狀態</button>
+        </div>
+
+        <div class="card">
+          <div style="font-size:15px; font-weight:700; margin-bottom:8px;">新增交配、投產與收穫紀錄</div>
+          <div class="form-grid">
+            <div>
+              <label class="field">事件類型</label>
+              <select id="eventType">
+                <option value="交配">交配</option>
+                <option value="投產布置">投產布置</option>
+                <option value="開挖收穫">開挖收穫</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
+            <div>
+              <label class="field">事件日期</label>
+              <input id="eventDate" type="date" />
+            </div>
+          </div>
+          <div style="margin-bottom:8px;">
+            <label class="field">配對對象 / 產房配置 / 收穫備註</label>
+            <input id="eventDesc" type="text" placeholder="例：配對母蟲，順利交配約40分鐘" />
+          </div>
+          <button class="btn btn-primary" onclick="addAdultEvent()">+ 新增繁殖紀錄</button>
+        </div>
+
+        <div id="eventList"></div>
+      </section>
+    </div>
+  </div>
+
+  <button id="addFab" class="fab" onclick="openAddModal()">＋ 新增個體</button>
+
+  <!-- 新增個體視窗 -->
+  <div id="addModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>新增飼養個體</h2>
+      <div style="display:grid; gap:8px;">
+        <div>
+          <label class="field">個體編號 *</label>
+          <input id="newId" type="text" placeholder="例：CAH-2026-01" />
+        </div>
+        <div>
+          <label class="field">品種名稱 *</label>
+          <input id="newSpecies" type="text" placeholder="例：南洋大兜 CAH" />
+        </div>
+        <div class="form-grid">
+          <div>
+            <label class="field">性別</label>
+            <select id="newSex">
+              <option value="公">公</option>
+              <option value="母">母</option>
+              <option value="未判">未判</option>
+            </select>
+          </div>
+          <div>
+            <label class="field">換土週期 (天)</label>
+            <input id="newInterval" type="number" value="60" inputmode="numeric" />
+          </div>
+        </div>
+        <div>
+          <label class="field">親代資訊</label>
+          <input id="newParental" type="text" placeholder="例：106mm sire" />
+        </div>
+        <div>
+          <label class="field">飼養環境與容器</label>
+          <input id="newEnv" type="text" value="23°C 溫控室 / L號貝殼箱" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeAddModal()">取消</button>
+        <button class="btn btn-primary" onclick="confirmAddBeetle()">建立</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "beetle_tracker_records_v1";
+    const STAGES = ["全部", "幼蟲期", "前蛹/蛹期", "成蟲蟄伏中", "成蟲活動/繁殖", "已退役/標本"];
+
+    let beetles = loadData();
+    let filterStage = "全部";
+    let currentBeetleId = null;
+    let currentTab = "molt";
+
+    function todayISO() {
+      const d = new Date();
+      const off = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - off).toISOString().slice(0, 10);
+    }
+
+    function uid() {
+      return "id_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+    }
+
+    function createSeedData() {
+      return [
+        {
+          id: "DHO-2026-01",
+          species: "西方長戟大兜 (DHO)",
+          sex: "公",
+          parentalInfo: "136mm sire",
+          environment: "23°C 溫控室 / L號貝殼箱",
+          stage: "幼蟲期",
+          substrateIntervalDays: 60,
+          prepupaDate: "",
+          pupaDate: "",
+          eclosionDate: "",
+          firstFeedingDate: "",
+          adultSizeMm: null,
+          molts: [
+            { id: uid(), date: "2026-04-02", instar: "L2", weightGrams: 4.0, note: "初始二齡紀錄" },
+            { id: uid(), date: "2026-06-01", instar: "L3", weightGrams: 30.0, note: "轉三齡" },
+            { id: uid(), date: "2026-08-03", instar: "L3", weightGrams: 92.0, note: "大幅增重" },
+            { id: uid(), date: "2026-10-03", instar: "L3", weightGrams: 111.0, note: "換發酵木屑" },
+            { id: uid(), date: "2026-11-28", instar: "L3", weightGrams: 119.0, note: "留1/3舊土，底層壓實" }
+          ],
+          adultEvents: []
+        },
+        {
+          id: "DHL-2026-01",
+          species: "長戟大兜 (DHL)",
+          sex: "公",
+          parentalInfo: "147mm x 70mm (130g sire)",
+          environment: "23°C 溫控室 / L號貝殼箱",
+          stage: "幼蟲期",
+          substrateIntervalDays: 60,
+          prepupaDate: "",
+          pupaDate: "",
+          eclosionDate: "",
+          firstFeedingDate: "",
+          adultSizeMm: null,
+          molts: [
+            { id: uid(), date: "2026-08-03", instar: "L2", weightGrams: 12.0, note: "二齡入箱" },
+            { id: uid(), date: "2026-10-03", instar: "L3", weightGrams: 58.0, note: "轉三齡" },
+            { id: uid(), date: "2026-11-28", instar: "L3", weightGrams: 97.0, note: "穩健成長" }
+          ],
+          adultEvents: []
+        },
+        {
+          id: "ACT-2025-01",
+          species: "亞克提恩大兜蟲",
+          sex: "公",
+          parentalInfo: "原生血統",
+          environment: "23°C 溫控室 / L號貝殼箱",
+          stage: "幼蟲期",
+          substrateIntervalDays: 60,
+          prepupaDate: "",
+          pupaDate: "",
+          eclosionDate: "",
+          firstFeedingDate: "",
+          adultSizeMm: null,
+          molts: [
+            { id: uid(), date: "2026-09-25", instar: "L3", weightGrams: 152.0, note: "換土紀錄" },
+            { id: uid(), date: "2026-11-28", instar: "L3", weightGrams: 168.9, note: "重型個體" }
+          ],
+          adultEvents: []
+        },
+        {
+          id: "DHH-2025-01",
+          species: "長戟大兜 (DHH)",
+          sex: "公",
+          parentalInfo: "148g 末重血統",
+          environment: "23°C 溫控室 / 成蟲飼養箱",
+          stage: "成蟲活動/繁殖",
+          substrateIntervalDays: 60,
+          prepupaDate: "",
+          pupaDate: "2026-09-01",
+          eclosionDate: "2026-11-05",
+          firstFeedingDate: "2026-12-10",
+          adultSizeMm: 155.0,
+          molts: [
+            { id: uid(), date: "2025-01-15", instar: "L2", weightGrams: 4.0, note: "入箱" },
+            { id: uid(), date: "2026-06-15", instar: "L3", weightGrams: 148.0, note: "最高峰重量" }
+          ],
+          adultEvents: [
+            { id: uid(), date: "2026-12-15", eventType: "交配", description: "配對母蟲，順利交配約 40 分鐘，水苔保濕正常" }
+          ]
+        }
+      ];
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const seed = createSeedData();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+          return seed;
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : createSeedData();
+      } catch (e) {
+        return createSeedData();
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(beetles));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2200);
+    }
+
+    function parseDate(str) {
+      if (!str) return null;
+      const parts = str.split("-").map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function formatDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function diffDays(a, b) {
+      return Math.round((b - a) / 86400000);
+    }
+
+    function getNextSubstrate(b) {
+      if (b.stage !== "幼蟲期" || !b.molts || b.molts.length === 0) return null;
+      const latest = [...b.molts].sort((x, y) => y.date.localeCompare(x.date))[0];
+      const d = parseDate(latest.date);
+      if (!d) return null;
+      d.setDate(d.getDate() + (Number(b.substrateIntervalDays) || 60));
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return { dateStr: formatDate(d), dueSoon: diffDays(today, d) <= 7 };
+    }
+
+    function getDormancyText(b) {
+      if (!b.eclosionDate) return "尚未填寫羽化日期";
+      const ec = parseDate(b.eclosionDate);
+      if (!ec) return "日期格式錯誤";
+      if (b.firstFeedingDate) {
+        const ff = parseDate(b.firstFeedingDate);
+        if (!ff) return "進食日期格式錯誤";
+        return `已破蟄進食：共蟄伏 ${diffDays(ec, ff)} 天`;
+      }
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return `持續蟄伏中：已過 ${diffDays(ec, today)} 天`;
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function renderChips() {
+      const wrap = document.getElementById("stageChips");
+      wrap.innerHTML = STAGES.map(st =>
+        `<button class="chip ${st === filterStage ? "active" : ""}" onclick="setFilter('${st}')">${st}</button>`
+      ).join("");
+    }
+
+    function setFilter(st) {
+      filterStage = st;
+      renderChips();
+      renderHome();
+    }
+
+    function renderHome() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const listEl = document.getElementById("beetleList");
+      const filtered = beetles.filter(b => {
+        const okStage = filterStage === "全部" || b.stage === filterStage;
+        const okQ = !q ||
+          (b.id || "").toLowerCase().includes(q) ||
+          (b.species || "").toLowerCase().includes(q) ||
+          (b.environment || "").toLowerCase().includes(q) ||
+          (b.parentalInfo || "").toLowerCase().includes(q);
+        return okStage && okQ;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty">找不到符合條件的個體紀錄</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(b => {
+        const sortedMolts = [...(b.molts || [])].sort((x, y) => y.date.localeCompare(x.date));
+        const latest = sortedMolts[0];
+        const nextSub = getNextSubstrate(b);
+        let detailLine = "";
+        if (b.stage === "幼蟲期" && latest) {
+          detailLine = `<div class="stat-line">最新重量：${latest.weightGrams} g（${escapeHtml(latest.instar)} · ${escapeHtml(latest.date)}）</div>`;
+          if (nextSub) {
+            detailLine += `<div class="meta ${nextSub.dueSoon ? "due-warn" : "due-ok"}">下次建議換土：${nextSub.dateStr}${nextSub.dueSoon ? "（即將到期／已逾期）" : ""}</div>`;
+          }
+        } else {
+          detailLine = `<div class="stat-line">尺寸：${b.adultSizeMm ?? "-"} mm ｜ ${escapeHtml(getDormancyText(b))}</div>`;
+        }
+        return `
+          <div class="card beetle-card" onclick="openDetail('${escapeHtml(b.id)}')">
+            <div class="card-top">
+              <div class="beetle-title">${escapeHtml(b.id)} · ${escapeHtml(b.species)} (${escapeHtml(b.sex)})</div>
+              <span class="badge">${escapeHtml(b.stage)}</span>
+            </div>
+            <div class="meta">${escapeHtml(b.environment || "")}${b.parentalInfo ? " ｜ " + escapeHtml(b.parentalInfo) : ""}</div>
+            ${detailLine}
+          </div>`;
+      }).join("");
+    }
+
+    function openDetail(id) {
+      const b = beetles.find(x => x.id === id);
+      if (!b) return;
+      currentBeetleId = id;
+      document.getElementById("homeView").classList.add("hidden");
+      document.getElementById("homeActions").classList.add("hidden");
+      document.getElementById("addFab").classList.add("hidden");
+      document.getElementById("detailView").classList.remove("hidden");
+      document.getElementById("backBtn").classList.remove("hidden");
+      document.getElementById("detailActions").classList.remove("hidden");
+      document.getElementById("headerTitle").textContent = `${b.id} · ${b.species}`;
+
+      document.getElementById("moltDate").value = todayISO();
+      document.getElementById("eventDate").value = todayISO();
+      switchTab(b.stage === "幼蟲期" ? "molt" : "adult");
+      renderDetail();
+    }
+
+    function goHome() {
+      currentBeetleId = null;
+      document.getElementById("detailView").classList.add("hidden");
+      document.getElementById("backBtn").classList.add("hidden");
+      document.getElementById("detailActions").classList.add("hidden");
+      document.getElementById("homeView").classList.remove("hidden");
+      document.getElementById("homeActions").classList.remove("hidden");
+      document.getElementById("addFab").classList.remove("hidden");
+      document.getElementById("headerTitle").textContent = "甲蟲飼養紀錄";
+      renderHome();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById("tabMoltBtn").classList.toggle("active", tab === "molt");
+      document.getElementById("tabAdultBtn").classList.toggle("active", tab === "adult");
+      document.getElementById("tabMolt").classList.toggle("hidden", tab !== "molt");
+      document.getElementById("tabAdult").classList.toggle("hidden", tab !== "adult");
+    }
+
+    function renderChart(molts) {
+      const card = document.getElementById("chartCard");
+      const svg = document.getElementById("weightChart");
+      const sorted = [...molts].sort((a, b) => a.date.localeCompare(b.date));
+      if (sorted.length < 2) {
+        card.classList.add("hidden");
+        return;
+      }
+      card.classList.remove("hidden");
+      const weights = sorted.map(m => Number(m.weightGrams));
+      const minW = Math.min(...weights);
+      const maxW = Math.max(...weights);
+      const range = Math.max(maxW - minW, 1);
+      document.getElementById("chartTitle").textContent = `體重成長曲線（最高 ${maxW} g）`;
+
+      const pts = sorted.map((m, i) => {
+        const x = 18 + (i / (sorted.length - 1)) * 284;
+        const y = 90 - ((Number(m.weightGrams) - minW) / range) * 70;
+        return { x, y, w: m.weightGrams };
+      });
+      const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+      svg.innerHTML =
+        `<polyline fill="none" stroke="#2e6b4e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />` +
+        pts.map(p =>
+          `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="#2e6b4e" />` +
+          `<text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" text-anchor="middle" font-size="10" fill="#1c242b">${p.w}g</text>`
+        ).join("");
+    }
+
+    function renderDetail() {
+      const b = beetles.find(x => x.id === currentBeetleId);
+      if (!b) return;
+
+      renderChart(b.molts || []);
+      const sortedMolts = [...(b.molts || [])].sort((x, y) => y.date.localeCompare(x.date));
+      const moltList = document.getElementById("moltList");
+      if (sortedMolts.length === 0) {
+        moltList.innerHTML = `<div class="empty">尚無換土紀錄</div>`;
+      } else {
+        moltList.innerHTML = sortedMolts.map((m, idx) => {
+          const prev = sortedMolts[idx + 1];
+          let diffStr = "初始紀錄";
+          if (prev) {
+            const d = Number(m.weightGrams) - Number(prev.weightGrams);
+            diffStr = (d >= 0 ? "+" : "") + d.toFixed(1) + " g";
+          }
+          return `
+            <div class="record-item">
+              <div class="record-main">
+                <div class="record-title">${escapeHtml(m.date)} ｜ ${escapeHtml(m.instar)} ｜ ${m.weightGrams} g（${diffStr}）</div>
+                ${m.note ? `<div class="record-note">${escapeHtml(m.note)}</div>` : ""}
+              </div>
+              <button class="del-btn" onclick="deleteMolt('${m.id}')">刪除</button>
+            </div>`;
+        }).join("");
+      }
+
+      document.getElementById("dormancyStatus").textContent = getDormancyText(b);
+      document.getElementById("prepupaDate").value = b.prepupaDate || "";
+      document.getElementById("pupaDate").value = b.pupaDate || "";
+      document.getElementById("eclosionDate").value = b.eclosionDate || "";
+      document.getElementById("firstFeedingDate").value = b.firstFeedingDate || "";
+      document.getElementById("adultSizeMm").value = b.adultSizeMm ?? "";
+      document.getElementById("adultStage").value = b.stage || "幼蟲期";
+
+      const sortedEv = [...(b.adultEvents || [])].sort((x, y) => y.date.localeCompare(x.date));
+      const evList = document.getElementById("eventList");
+      if (sortedEv.length === 0) {
+        evList.innerHTML = `<div class="empty">尚無交配或投產紀錄</div>`;
+      } else {
+        evList.innerHTML = sortedEv.map(ev => `
+          <div class="record-item">
+            <div class="record-main">
+              <div class="record-title">${escapeHtml(ev.date)} ｜ 【${escapeHtml(ev.eventType)}】</div>
+              <div class="record-note">${escapeHtml(ev.description)}</div>
+            </div>
+            <button class="del-btn" onclick="deleteAdultEvent('${ev.id}')">刪除</button>
+          </div>`
+        ).join("");
+      }
+    }
+
+    function addMolt() {
+      const b = beetles.find(x => x.id === currentBeetleId);
+      if (!b) return;
+      const date = document.getElementById("moltDate").value;
+      const instar = document.getElementById("moltInstar").value;
+      const w = parseFloat(document.getElementById("moltWeight").value);
+      const note = document.getElementById("moltNote").value.trim();
+      if (!date || isNaN(w)) {
+        showToast("請輸入有效的換土日期與重量");
+        return;
+      }
+      b.molts = b.molts || [];
+      b.molts.push({ id: uid(), date, instar, weightGrams: w, note });
+      saveData();
+      document.getElementById("moltWeight").value = "";
+      document.getElementById("moltNote").value = "";
+      renderDetail();
+      showToast("已儲存換土紀錄");
+    }
+
+    function deleteMolt(mid) {
+      const b = beetles.find(x => x.id === currentBeetleId);
+      if (!b) return;
+      b.molts = (b.molts || []).filter(m => m.id !== mid);
+      saveData();
+      renderDetail();
+    }
+
+    function saveAdultStatus() {
+      const b = beetles.find(x => x.id === currentBeetleId);
+      if (!b) return;
+      b.prepupaDate = document.getElementById("prepupaDate").value;
+      b.pupaDate = document.getElementById("pupaDate").value;
+      b.eclosionDate = document.getElementById("eclosionDate").value;
+      b.firstFeedingDate = document.getElementById("firstFeedingDate").value;
+      const sz = document.getElementById("adultSizeMm").value;
+      b.adultSizeMm = sz === "" ? null : parseFloat(sz);
+      b.stage = document.getElementById("adultStage").value;
+      saveData();
+      renderDetail();
+      showToast("已更新成蟲與蟄伏狀態");
+    }
+
+    function addAdultEvent() {
+      const b = beetles.find(x => x.id === currentBeetleId);
+      if (!b) return;
+      const eventType = document.getElementById("eventType").value;
+      const date = document.getElementById("eventDate").value;
+      const description = document.getElementById("eventDesc").value.trim();
+      if (!date || !description) {
+        showToast("請填寫日期與事件備註");
+        return;
+      }
+      b.adultEvents = b.adultEvents || [];
+      b.adultEvents.push({ id: uid(), date, eventType, description });
+      saveData();
+      document.getElementById("eventDesc").value = "";
+      renderDetail();
+      showToast("已新增繁殖紀錄");
+    }
+
+    function deleteAdultEvent(eid) {
+      const b = beetles.find(x => x.id === currentBeetleId);
+      if (!b) return;
+      b.adultEvents = (b.adultEvents || []).filter(e => e.id !== eid);
+      saveData();
+      renderDetail();
+    }
+
+    function deleteCurrentBeetle() {
+      if (!currentBeetleId) return;
+      if (!confirm(`確定要刪除個體「${currentBeetleId}」的所有紀錄嗎？`)) return;
+      beetles = beetles.filter(x => x.id !== currentBeetleId);
+      saveData();
+      goHome();
+      showToast("已刪除個體紀錄");
+    }
+
+    function openAddModal() {
+      document.getElementById("addModal").classList.add("open");
+    }
+
+    function closeAddModal() {
+      document.getElementById("addModal").classList.remove("open");
+    }
+
+    function confirmAddBeetle() {
+      const id = document.getElementById("newId").value.trim();
+      const species = document.getElementById("newSpecies").value.trim();
+      if (!id || !species) {
+        showToast("請填寫個體編號與品種名稱");
+        return;
+      }
+      if (beetles.some(b => b.id === id)) {
+        showToast("這個編號已經存在");
+        return;
+      }
+      beetles.unshift({
+        id,
+        species,
+        sex: document.getElementById("newSex").value,
+        parentalInfo: document.getElementById("newParental").value.trim(),
+        environment: document.getElementById("newEnv").value.trim(),
+        stage: "幼蟲期",
+        substrateIntervalDays: parseInt(document.getElementById("newInterval").value, 10) || 60,
+        prepupaDate: "",
+        pupaDate: "",
+        eclosionDate: "",
+        firstFeedingDate: "",
+        adultSizeMm: null,
+        molts: [],
+        adultEvents: []
+      });
+      saveData();
+      document.getElementById("newId").value = "";
+      document.getElementById("newSpecies").value = "";
+      document.getElementById("newParental").value = "";
+      closeAddModal();
+      renderHome();
+      showToast(`已新增 ${id}`);
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(beetles, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "beetle_records.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("已匯出 beetle_records.json");
+    }
+
+    function triggerImport() {
+      document.getElementById("importInput").click();
+    }
+
+    function handleImportFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!Array.isArray(parsed)) throw new Error("not array");
+          beetles = parsed;
+          saveData();
+          renderHome();
+          showToast("已成功匯入 JSON 備份");
+        } catch (e) {
+          showToast("匯入失敗：JSON 格式錯誤");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+      event.target.value = "";
+    }
+
+    renderChips();
+    renderHome();
+  </script>
+</body>
+</html>
