@@ -15,6 +15,8 @@
       --primary: #2e6b4e;
       --primary-dark: #214e38;
       --primary-soft: #e6f2ec;
+      --edit-bg: #eef7f2;
+      --edit-border: #2e6b4e;
       --danger: #c62828;
       --danger-soft: #fdecec;
       --border: #e2e8f0;
@@ -58,6 +60,7 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
     .icon-btn:active { background: rgba(255,255,255,0.3); }
     .container { max-width: 720px; margin: 0 auto; padding: 12px 14px; }
@@ -104,6 +107,26 @@
       padding: 14px;
       margin-bottom: 12px;
       box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    /* 編輯模式高亮卡片 */
+    .card.editing-mode {
+      background: var(--edit-bg);
+      border: 2px solid var(--edit-border);
+      box-shadow: 0 0 0 4px rgba(46, 107, 78, 0.14);
+    }
+    .editing-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-left: 8px;
+      vertical-align: middle;
     }
     .beetle-card { cursor: pointer; transition: transform 0.08s ease; }
     .beetle-card:active { transform: scale(0.99); }
@@ -127,6 +150,48 @@
     .stat-line { font-size: 14px; margin-top: 8px; font-weight: 500; }
     .due-warn { color: var(--danger); font-weight: 700; }
     .due-ok { color: var(--primary); font-weight: 600; }
+
+    /* 詳情頁頂部個體基本資料摘要卡 */
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin: 12px 14px 4px 14px;
+      max-width: 692px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    @media (min-width: 720px) {
+      .summary-card { margin: 12px auto 4px auto; }
+    }
+    .summary-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+      font-size: 13px;
+    }
+    .summary-item span.lbl { color: var(--muted); font-size: 12px; margin-right: 4px; }
+    .summary-item span.val { font-weight: 600; color: var(--text); }
+    .edit-profile-btn {
+      border: 1px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .edit-profile-btn:active { background: #d4e9de; }
+
     .fab {
       position: fixed;
       right: 18px;
@@ -177,6 +242,11 @@
       gap: 8px;
       margin-bottom: 8px;
     }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
     label.field { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
     input, select, textarea {
       width: 100%;
@@ -188,6 +258,10 @@
       background: #fff;
       color: var(--text);
     }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
     .btn {
       width: 100%;
       border: none;
@@ -198,8 +272,9 @@
       cursor: pointer;
     }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-danger { background: var(--danger-soft); color: var(--danger); }
-    .btn-ghost { background: #edf2f7; color: var(--text); }
+    .btn-primary:active { background: var(--primary-dark); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-ghost { background: #e8eef3; color: var(--text); }
     .record-item {
       display: flex;
       justify-content: space-between;
@@ -210,16 +285,37 @@
       border-radius: 10px;
       margin-top: 8px;
       background: #fff;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .record-item.active-edit {
+      border: 1.5px solid var(--primary);
+      background: var(--edit-bg);
     }
     .record-main { min-width: 0; flex: 1; }
     .record-title { font-size: 14px; font-weight: 700; }
     .record-note { font-size: 13px; color: var(--muted); margin-top: 2px; word-break: break-word; }
+    .record-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .edit-btn {
+      border: none;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .edit-btn:active { background: #d4e9de; }
     .del-btn {
       border: none;
       background: var(--danger-soft);
       color: var(--danger);
       border-radius: 8px;
-      padding: 6px 9px;
+      padding: 6px 10px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -244,9 +340,10 @@
       padding: 16px;
       max-height: 90vh;
       overflow-y: auto;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
     }
     .modal h2 { margin: 0 0 12px 0; font-size: 18px; }
-    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
     .toast {
       position: fixed;
       left: 50%;
@@ -277,7 +374,7 @@
       <button class="icon-btn" onclick="exportJson()">匯出</button>
     </div>
     <div id="detailActions" class="hidden">
-      <button class="icon-btn" style="background:rgba(198,40,40,0.85);" onclick="deleteCurrentBeetle()">刪除個體</button>
+      <button class="icon-btn" style="background:rgba(198,40,40,0.88);" onclick="openDeleteConfirmModal()">刪除個體</button>
     </div>
   </header>
 
@@ -292,6 +389,24 @@
 
   <!-- 詳情頁 -->
   <div id="detailView" class="hidden">
+    <!-- 頁籤上方：個體基本資料摘要卡 -->
+    <div class="summary-card">
+      <div class="summary-header">
+        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+          <span style="font-size:14px; font-weight:700;">個體基本資料</span>
+          <span id="summaryStageBadge" class="badge">幼蟲期</span>
+        </div>
+        <button class="edit-profile-btn" onclick="openEditProfileModal()">✎ 編輯資料</button>
+      </div>
+      <div class="summary-grid">
+        <div class="summary-item"><span class="lbl">性別</span><span id="sumSex" class="val">公</span></div>
+        <div class="summary-item"><span class="lbl">換土週期</span><span id="sumInterval" class="val">60 天</span></div>
+        <div class="summary-item" style="grid-column:1/-1;"><span class="lbl">親代</span><span id="sumParental" class="val">-</span></div>
+        <div class="summary-item" style="grid-column:1/-1;"><span class="lbl">環境</span><span id="sumEnv" class="val">-</span></div>
+      </div>
+    </div>
+
+    <!-- 雙頁籤切換列 -->
     <div class="tabs">
       <button id="tabMoltBtn" class="tab-btn active" onclick="switchTab('molt')">幼蟲換土紀錄</button>
       <button id="tabAdultBtn" class="tab-btn" onclick="switchTab('adult')">成蟲蟄伏與繁殖</button>
@@ -305,8 +420,12 @@
           <svg id="weightChart" class="chart" viewBox="0 0 320 110"></svg>
         </div>
 
-        <div class="card">
-          <div style="font-size:15px; font-weight:700; margin-bottom:10px;">新增換土與重量紀錄</div>
+        <!-- 新增 / 編輯換土紀錄表單卡片 -->
+        <div id="moltFormCard" class="card">
+          <div style="font-size:15px; font-weight:700; margin-bottom:10px;">
+            <span id="moltFormTitle">新增換土與重量紀錄</span>
+            <span id="moltEditingBadge" class="editing-badge hidden">編輯中</span>
+          </div>
           <div class="form-grid-3">
             <div>
               <label class="field">換土日期</label>
@@ -326,11 +445,18 @@
               <input id="moltWeight" type="number" step="0.1" inputmode="decimal" placeholder="119.0" />
             </div>
           </div>
-          <div style="margin-bottom:8px;">
+          <div style="margin-bottom:10px;">
             <label class="field">耗材與環境備註</label>
             <input id="moltNote" type="text" placeholder="例：留1/3舊土，底層壓實，23°C溫控室" />
           </div>
-          <button class="btn btn-primary" onclick="addMolt()">+ 新增換土紀錄</button>
+
+          <!-- 新增模式按鈕 -->
+          <button id="moltAddBtn" class="btn btn-primary" onclick="submitMoltForm()">+ 新增換土紀錄</button>
+          <!-- 編輯模式雙按鈕 -->
+          <div id="moltEditBtns" class="btn-row hidden">
+            <button class="btn btn-ghost" onclick="cancelEditMolt()">取消編輯</button>
+            <button class="btn btn-primary" onclick="submitMoltForm()">儲存修改</button>
+          </div>
         </div>
 
         <div id="moltList"></div>
@@ -376,8 +502,12 @@
           <button class="btn btn-primary" onclick="saveAdultStatus()">儲存成蟲與蟄伏狀態</button>
         </div>
 
-        <div class="card">
-          <div style="font-size:15px; font-weight:700; margin-bottom:8px;">新增交配、投產與收穫紀錄</div>
+        <!-- 新增 / 編輯交配與投產表單卡片 -->
+        <div id="eventFormCard" class="card">
+          <div style="font-size:15px; font-weight:700; margin-bottom:8px;">
+            <span id="eventFormTitle">新增交配、投產與收穫紀錄</span>
+            <span id="eventEditingBadge" class="editing-badge hidden">編輯中</span>
+          </div>
           <div class="form-grid">
             <div>
               <label class="field">事件類型</label>
@@ -393,11 +523,18 @@
               <input id="eventDate" type="date" />
             </div>
           </div>
-          <div style="margin-bottom:8px;">
+          <div style="margin-bottom:10px;">
             <label class="field">配對對象 / 產房配置 / 收穫備註</label>
             <input id="eventDesc" type="text" placeholder="例：配對母蟲，順利交配約40分鐘" />
           </div>
-          <button class="btn btn-primary" onclick="addAdultEvent()">+ 新增繁殖紀錄</button>
+
+          <!-- 新增模式按鈕 -->
+          <button id="eventAddBtn" class="btn btn-primary" onclick="submitAdultEventForm()">+ 新增繁殖紀錄</button>
+          <!-- 編輯模式雙按鈕 -->
+          <div id="eventEditBtns" class="btn-row hidden">
+            <button class="btn btn-ghost" onclick="cancelEditEvent()">取消編輯</button>
+            <button class="btn btn-primary" onclick="submitAdultEventForm()">儲存修改</button>
+          </div>
         </div>
 
         <div id="eventList"></div>
@@ -407,7 +544,7 @@
 
   <button id="addFab" class="fab" onclick="openAddModal()">＋ 新增個體</button>
 
-  <!-- 新增個體視窗 -->
+  <!-- 新增個體 Modal -->
   <div id="addModal" class="modal-backdrop">
     <div class="modal">
       <h2>新增飼養個體</h2>
@@ -450,6 +587,61 @@
     </div>
   </div>
 
+  <!-- 編輯個體基本資料 Modal -->
+  <div id="editProfileModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>編輯個體基本資料</h2>
+      <div style="display:grid; gap:8px;">
+        <div>
+          <label class="field">個體編號 *</label>
+          <input id="editId" type="text" placeholder="例：DHO-2026-01" />
+        </div>
+        <div>
+          <label class="field">品種名稱 *</label>
+          <input id="editSpecies" type="text" placeholder="例：西方長戟大兜 (DHO)" />
+        </div>
+        <div class="form-grid">
+          <div>
+            <label class="field">性別</label>
+            <select id="editSex">
+              <option value="公">公</option>
+              <option value="母">母</option>
+              <option value="未判">未判</option>
+            </select>
+          </div>
+          <div>
+            <label class="field">換土週期 (天)</label>
+            <input id="editInterval" type="number" min="1" inputmode="numeric" />
+          </div>
+        </div>
+        <div>
+          <label class="field">親代資訊</label>
+          <input id="editParental" type="text" placeholder="例：136mm sire" />
+        </div>
+        <div>
+          <label class="field">飼養環境與容器</label>
+          <input id="editEnv" type="text" placeholder="例：23°C 溫控室 / L號貝殼箱" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeEditProfileModal()">取消</button>
+        <button class="btn btn-primary" onclick="confirmEditProfile()">儲存變更</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自訂刪除個體確認 Modal（取代 confirm） -->
+  <div id="deleteConfirmModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>確認刪除個體</h2>
+      <p id="deleteConfirmText" style="margin:0 0 6px 0; font-size:14px; color:var(--muted); line-height:1.5;"></p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeDeleteConfirmModal()">取消</button>
+        <button class="btn btn-danger" onclick="executeDeleteBeetle()">確定刪除</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -460,6 +652,10 @@
     let filterStage = "全部";
     let currentBeetleId = null;
     let currentTab = "molt";
+
+    // 追蹤目前正在編輯的紀錄 ID（null 代表新增模式）
+    let editingMoltId = null;
+    let editingEventId = null;
 
     function todayISO() {
       const d = new Date();
@@ -694,6 +890,9 @@
       const b = beetles.find(x => x.id === id);
       if (!b) return;
       currentBeetleId = id;
+      cancelEditMolt(false);
+      cancelEditEvent(false);
+
       document.getElementById("homeView").classList.add("hidden");
       document.getElementById("homeActions").classList.add("hidden");
       document.getElementById("addFab").classList.add("hidden");
@@ -706,10 +905,13 @@
       document.getElementById("eventDate").value = todayISO();
       switchTab(b.stage === "幼蟲期" ? "molt" : "adult");
       renderDetail();
+      window.scrollTo({ top: 0, behavior: "instant" });
     }
 
     function goHome() {
       currentBeetleId = null;
+      cancelEditMolt(false);
+      cancelEditEvent(false);
       document.getElementById("detailView").classList.add("hidden");
       document.getElementById("backBtn").classList.add("hidden");
       document.getElementById("detailActions").classList.add("hidden");
@@ -722,6 +924,8 @@
 
     function switchTab(tab) {
       currentTab = tab;
+      cancelEditMolt(false);
+      cancelEditEvent(false);
       document.getElementById("tabMoltBtn").classList.toggle("active", tab === "molt");
       document.getElementById("tabAdultBtn").classList.toggle("active", tab === "adult");
       document.getElementById("tabMolt").classList.toggle("hidden", tab !== "molt");
@@ -761,6 +965,15 @@
       const b = beetles.find(x => x.id === currentBeetleId);
       if (!b) return;
 
+      // 更新頂部標題與個體基本資料摘要卡
+      document.getElementById("headerTitle").textContent = `${b.id} · ${b.species}`;
+      document.getElementById("summaryStageBadge").textContent = b.stage || "幼蟲期";
+      document.getElementById("sumSex").textContent = b.sex || "未判";
+      document.getElementById("sumInterval").textContent = `${b.substrateIntervalDays || 60} 天`;
+      document.getElementById("sumParental").textContent = b.parentalInfo || "未填寫";
+      document.getElementById("sumEnv").textContent = b.environment || "未填寫";
+
+      // 渲染幼蟲折線圖與換土清單
       renderChart(b.molts || []);
       const sortedMolts = [...(b.molts || [])].sort((x, y) => y.date.localeCompare(x.date));
       const moltList = document.getElementById("moltList");
@@ -774,17 +987,22 @@
             const d = Number(m.weightGrams) - Number(prev.weightGrams);
             diffStr = (d >= 0 ? "+" : "") + d.toFixed(1) + " g";
           }
+          const isEditing = m.id === editingMoltId;
           return `
-            <div class="record-item">
+            <div class="record-item ${isEditing ? "active-edit" : ""}">
               <div class="record-main">
                 <div class="record-title">${escapeHtml(m.date)} ｜ ${escapeHtml(m.instar)} ｜ ${m.weightGrams} g（${diffStr}）</div>
                 ${m.note ? `<div class="record-note">${escapeHtml(m.note)}</div>` : ""}
               </div>
-              <button class="del-btn" onclick="deleteMolt('${m.id}')">刪除</button>
+              <div class="record-actions">
+                <button class="edit-btn" onclick="startEditMolt('${m.id}')">編輯</button>
+                <button class="del-btn" onclick="deleteMolt('${m.id}')">刪除</button>
+              </div>
             </div>`;
         }).join("");
       }
 
+      // 渲染成蟲蟄伏狀態
       document.getElementById("dormancyStatus").textContent = getDormancyText(b);
       document.getElementById("prepupaDate").value = b.prepupaDate || "";
       document.getElementById("pupaDate").value = b.pupaDate || "";
@@ -793,51 +1011,169 @@
       document.getElementById("adultSizeMm").value = b.adultSizeMm ?? "";
       document.getElementById("adultStage").value = b.stage || "幼蟲期";
 
+      // 渲染交配與投產清單
       const sortedEv = [...(b.adultEvents || [])].sort((x, y) => y.date.localeCompare(x.date));
       const evList = document.getElementById("eventList");
       if (sortedEv.length === 0) {
         evList.innerHTML = `<div class="empty">尚無交配或投產紀錄</div>`;
       } else {
-        evList.innerHTML = sortedEv.map(ev => `
-          <div class="record-item">
-            <div class="record-main">
-              <div class="record-title">${escapeHtml(ev.date)} ｜ 【${escapeHtml(ev.eventType)}】</div>
-              <div class="record-note">${escapeHtml(ev.description)}</div>
-            </div>
-            <button class="del-btn" onclick="deleteAdultEvent('${ev.id}')">刪除</button>
-          </div>`
-        ).join("");
+        evList.innerHTML = sortedEv.map(ev => {
+          const isEditing = ev.id === editingEventId;
+          return `
+            <div class="record-item ${isEditing ? "active-edit" : ""}">
+              <div class="record-main">
+                <div class="record-title">${escapeHtml(ev.date)} ｜ 【${escapeHtml(ev.eventType)}】</div>
+                <div class="record-note">${escapeHtml(ev.description)}</div>
+              </div>
+              <div class="record-actions">
+                <button class="edit-btn" onclick="startEditEvent('${ev.id}')">編輯</button>
+                <button class="del-btn" onclick="deleteAdultEvent('${ev.id}')">刪除</button>
+              </div>
+            </div>`;
+        }).join("");
       }
     }
 
-    function addMolt() {
+    /* ================= 1. 編輯個體基本資料 ================= */
+    function openEditProfileModal() {
+      const b = beetles.find(x => x.id === currentBeetleId);
+      if (!b) return;
+      document.getElementById("editId").value = b.id || "";
+      document.getElementById("editSpecies").value = b.species || "";
+      document.getElementById("editSex").value = b.sex || "未判";
+      document.getElementById("editInterval").value = b.substrateIntervalDays || 60;
+      document.getElementById("editParental").value = b.parentalInfo || "";
+      document.getElementById("editEnv").value = b.environment || "";
+      document.getElementById("editProfileModal").classList.add("open");
+    }
+
+    function closeEditProfileModal() {
+      document.getElementById("editProfileModal").classList.remove("open");
+    }
+
+    function confirmEditProfile() {
+      const b = beetles.find(x => x.id === currentBeetleId);
+      if (!b) return;
+
+      const newId = document.getElementById("editId").value.trim();
+      const newSpecies = document.getElementById("editSpecies").value.trim();
+      const newSex = document.getElementById("editSex").value;
+      const newInterval = parseInt(document.getElementById("editInterval").value, 10) || 60;
+      const newParental = document.getElementById("editParental").value.trim();
+      const newEnv = document.getElementById("editEnv").value.trim();
+
+      if (!newId || !newSpecies) {
+        showToast("個體編號與品種名稱不可為空");
+        return;
+      }
+      // 防重複驗證（排除自己原本的編號）
+      if (newId !== b.id && beetles.some(item => item.id === newId)) {
+        showToast(`編號「${newId}」已被其他個體使用`);
+        return;
+      }
+
+      b.id = newId;
+      b.species = newSpecies;
+      b.sex = newSex;
+      b.substrateIntervalDays = Math.max(1, newInterval);
+      b.parentalInfo = newParental;
+      b.environment = newEnv;
+
+      // 若改了編號，同步更新目前選取 ID
+      currentBeetleId = newId;
+      saveData();
+      closeEditProfileModal();
+      renderDetail();
+      showToast("已更新個體基本資料");
+    }
+
+    /* ================= 2. 幼蟲換土紀錄（新增 & 修改） ================= */
+    function startEditMolt(mid) {
+      const b = beetles.find(x => x.id === currentBeetleId);
+      if (!b) return;
+      const target = (b.molts || []).find(m => m.id === mid);
+      if (!target) return;
+
+      editingMoltId = mid;
+      document.getElementById("moltDate").value = target.date || todayISO();
+      document.getElementById("moltInstar").value = target.instar || "L3";
+      document.getElementById("moltWeight").value = target.weightGrams;
+      document.getElementById("moltNote").value = target.note || "";
+
+      // 切換表單為編輯高亮模式
+      const card = document.getElementById("moltFormCard");
+      card.classList.add("editing-mode");
+      document.getElementById("moltFormTitle").textContent = "正在編輯換土紀錄";
+      document.getElementById("moltEditingBadge").classList.remove("hidden");
+      document.getElementById("moltAddBtn").classList.add("hidden");
+      document.getElementById("moltEditBtns").classList.remove("hidden");
+
+      renderDetail();
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function cancelEditMolt(shouldRender = true) {
+      editingMoltId = null;
+      const card = document.getElementById("moltFormCard");
+      if (card) card.classList.remove("editing-mode");
+      const title = document.getElementById("moltFormTitle");
+      if (title) title.textContent = "新增換土與重量紀錄";
+      document.getElementById("moltEditingBadge")?.classList.add("hidden");
+      document.getElementById("moltAddBtn")?.classList.remove("hidden");
+      document.getElementById("moltEditBtns")?.classList.add("hidden");
+
+      document.getElementById("moltDate").value = todayISO();
+      document.getElementById("moltInstar").value = "L3";
+      document.getElementById("moltWeight").value = "";
+      document.getElementById("moltNote").value = "";
+
+      if (shouldRender && currentBeetleId) renderDetail();
+    }
+
+    function submitMoltForm() {
       const b = beetles.find(x => x.id === currentBeetleId);
       if (!b) return;
       const date = document.getElementById("moltDate").value;
       const instar = document.getElementById("moltInstar").value;
       const w = parseFloat(document.getElementById("moltWeight").value);
       const note = document.getElementById("moltNote").value.trim();
+
       if (!date || isNaN(w)) {
         showToast("請輸入有效的換土日期與重量");
         return;
       }
+
       b.molts = b.molts || [];
-      b.molts.push({ id: uid(), date, instar, weightGrams: w, note });
-      saveData();
-      document.getElementById("moltWeight").value = "";
-      document.getElementById("moltNote").value = "";
-      renderDetail();
-      showToast("已儲存換土紀錄");
+      if (editingMoltId) {
+        const idx = b.molts.findIndex(m => m.id === editingMoltId);
+        if (idx !== -1) {
+          b.molts[idx] = { id: editingMoltId, date, instar, weightGrams: w, note };
+        }
+        saveData();
+        cancelEditMolt(false);
+        renderDetail();
+        showToast("已儲存換土紀錄修改");
+      } else {
+        b.molts.push({ id: uid(), date, instar, weightGrams: w, note });
+        saveData();
+        document.getElementById("moltWeight").value = "";
+        document.getElementById("moltNote").value = "";
+        renderDetail();
+        showToast("已新增換土紀錄");
+      }
     }
 
     function deleteMolt(mid) {
       const b = beetles.find(x => x.id === currentBeetleId);
       if (!b) return;
+      if (editingMoltId === mid) cancelEditMolt(false);
       b.molts = (b.molts || []).filter(m => m.id !== mid);
       saveData();
       renderDetail();
+      showToast("已刪除換土紀錄");
     }
 
+    /* ================= 3. 成蟲狀態與交配投產（新增 & 修改） ================= */
     function saveAdultStatus() {
       const b = beetles.find(x => x.id === currentBeetleId);
       if (!b) return;
@@ -853,7 +1189,46 @@
       showToast("已更新成蟲與蟄伏狀態");
     }
 
-    function addAdultEvent() {
+    function startEditEvent(eid) {
+      const b = beetles.find(x => x.id === currentBeetleId);
+      if (!b) return;
+      const target = (b.adultEvents || []).find(ev => ev.id === eid);
+      if (!target) return;
+
+      editingEventId = eid;
+      document.getElementById("eventType").value = target.eventType || "交配";
+      document.getElementById("eventDate").value = target.date || todayISO();
+      document.getElementById("eventDesc").value = target.description || "";
+
+      const card = document.getElementById("eventFormCard");
+      card.classList.add("editing-mode");
+      document.getElementById("eventFormTitle").textContent = "正在編輯交配／投產紀錄";
+      document.getElementById("eventEditingBadge").classList.remove("hidden");
+      document.getElementById("eventAddBtn").classList.add("hidden");
+      document.getElementById("eventEditBtns").classList.remove("hidden");
+
+      renderDetail();
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function cancelEditEvent(shouldRender = true) {
+      editingEventId = null;
+      const card = document.getElementById("eventFormCard");
+      if (card) card.classList.remove("editing-mode");
+      const title = document.getElementById("eventFormTitle");
+      if (title) title.textContent = "新增交配、投產與收穫紀錄";
+      document.getElementById("eventEditingBadge")?.classList.add("hidden");
+      document.getElementById("eventAddBtn")?.classList.remove("hidden");
+      document.getElementById("eventEditBtns")?.classList.add("hidden");
+
+      document.getElementById("eventType").value = "交配";
+      document.getElementById("eventDate").value = todayISO();
+      document.getElementById("eventDesc").value = "";
+
+      if (shouldRender && currentBeetleId) renderDetail();
+    }
+
+    function submitAdultEventForm() {
       const b = beetles.find(x => x.id === currentBeetleId);
       if (!b) return;
       const eventType = document.getElementById("eventType").value;
@@ -863,31 +1238,58 @@
         showToast("請填寫日期與事件備註");
         return;
       }
+
       b.adultEvents = b.adultEvents || [];
-      b.adultEvents.push({ id: uid(), date, eventType, description });
-      saveData();
-      document.getElementById("eventDesc").value = "";
-      renderDetail();
-      showToast("已新增繁殖紀錄");
+      if (editingEventId) {
+        const idx = b.adultEvents.findIndex(ev => ev.id === editingEventId);
+        if (idx !== -1) {
+          b.adultEvents[idx] = { id: editingEventId, date, eventType, description };
+        }
+        saveData();
+        cancelEditEvent(false);
+        renderDetail();
+        showToast("已儲存繁殖紀錄修改");
+      } else {
+        b.adultEvents.push({ id: uid(), date, eventType, description });
+        saveData();
+        document.getElementById("eventDesc").value = "";
+        renderDetail();
+        showToast("已新增繁殖紀錄");
+      }
     }
 
     function deleteAdultEvent(eid) {
       const b = beetles.find(x => x.id === currentBeetleId);
       if (!b) return;
+      if (editingEventId === eid) cancelEditEvent(false);
       b.adultEvents = (b.adultEvents || []).filter(e => e.id !== eid);
       saveData();
       renderDetail();
+      showToast("已刪除繁殖紀錄");
     }
 
-    function deleteCurrentBeetle() {
+    /* ================= 刪除個體確認 Modal ================= */
+    function openDeleteConfirmModal() {
       if (!currentBeetleId) return;
-      if (!confirm(`確定要刪除個體「${currentBeetleId}」的所有紀錄嗎？`)) return;
+      document.getElementById("deleteConfirmText").textContent =
+        `確定要刪除個體「${currentBeetleId}」以及其所有的換土與繁殖紀錄嗎？此動作無法復原。`;
+      document.getElementById("deleteConfirmModal").classList.add("open");
+    }
+
+    function closeDeleteConfirmModal() {
+      document.getElementById("deleteConfirmModal").classList.remove("open");
+    }
+
+    function executeDeleteBeetle() {
+      if (!currentBeetleId) return;
       beetles = beetles.filter(x => x.id !== currentBeetleId);
       saveData();
+      closeDeleteConfirmModal();
       goHome();
       showToast("已刪除個體紀錄");
     }
 
+    /* ================= 新增個體 Modal ================= */
     function openAddModal() {
       document.getElementById("addModal").classList.add("open");
     }
@@ -932,6 +1334,7 @@
       showToast(`已新增 ${id}`);
     }
 
+    /* ================= JSON 匯出與匯入 ================= */
     function exportJson() {
       const blob = new Blob([JSON.stringify(beetles, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
